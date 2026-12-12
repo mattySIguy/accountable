@@ -1,3 +1,7 @@
+---
+name: brand
+description: Accountable's fonts, color and tone. Use for any UI work.
+---
 # Brand
 
 ## Fonts
