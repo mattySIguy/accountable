@@ -121,6 +121,16 @@ Search, sorting and filtering run in the browser on the full list. At a few thou
 - TanStack Table for the tables, Recharts for the charts, dnd-kit for the board, TanStack Query for fetching and refreshing after changes.
 - Fonts bundled from `@fontsource` packages: Instrument Sans, Instrument Serif, JetBrains Mono.
 
+### Chosen look
+
+The product owner chose **Option B, "Open top bar"** (`docs/mockups/b-open-topbar.html`, screenshot beside it) from three mockups. Why: it feels open and modern, the dashboard has a bold hero (a Midnight column of headline figures beside a big revenue line chart), the funnel tapers so the pipeline reads at a glance, and the board's solid coloured column headers and probability bars make stages easy to tell apart.
+
+Where Option B and the layout below differ, Option B wins:
+
+- A white top bar with the logo and pill-shaped section tabs replaces the Midnight sidebar. The current tab is filled Midnight.
+- The dashboard opens with one Instrument Serif sentence, such as "December so far: $30,500 won, with $168,450 expected from the open pipeline." The brand keeps serif for taglines; this sentence is treated as the page's tagline.
+- The pipeline page has summary boxes and a stacked bar of open value by stage above the board. Late cards have a light Raspberry tint as well as the "Late" badge.
+
 ### Layout
 
 ```
@@ -139,14 +149,14 @@ Search, sorting and filtering run in the browser on the full list. At a few thou
 └──────────┴──────────────────────────────────────────────┘
 ```
 
-- A fixed left sidebar in Midnight `#073B4C` with Sea Mist text. The current section has a Sea Green marker.
+- Navigation is a white top bar with pill tabs (see Chosen look); the sketch above shows the panel layout only.
 - Page background `#F0F4F5`. White panels, rounded (12px), no outlines, a soft shadow. No one-edge borders and no rule along the top of the page. Flat colour fills; at most one soft gradient, under the revenue line.
 - Built for screens 1280px wide and up.
 - Forms open in a side panel from the right. Delete confirmations open in a centred dialog.
 
 ### Brand use
 
-- Headings and body in Instrument Sans. Instrument Serif only for the sidebar tagline. All money, percentages, dates and counts in JetBrains Mono.
+- Headings and body in Instrument Sans. Instrument Serif only for the dashboard's headline sentence and the Pipeline page title (see Chosen look). All money, percentages, dates and counts in JetBrains Mono.
 - Stage colours, used on badges, column headers and charts, in the brand's order: New Sea Green `#06D6A0`, Qualified Marigold `#FFC145`, Proposal Coral `#F78C6B`, Negotiation Cerulean `#118AB2`. Won is Midnight `#073B4C` and Lost is a muted grey `#8A9BA1`, so closed deals sit apart from open ones. Raspberry is kept for alerts, so it isn't a stage colour.
 - Chart series follow the same order: Sea Green first, Marigold second, Coral third. In the won-and-lost bar chart, won is Sea Green and lost is grey.
 - Raspberry `#EF476F` only for late and overdue.

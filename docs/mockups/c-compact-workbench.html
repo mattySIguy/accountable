@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup C: Compact workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="mock-data.js"></script>
+<style>
+  :root { --bg:#F0F4F5; --ink:#073B4C; --muted:#5E7076; --sea:#06D6A0; --mari:#FFC145; --coral:#F78C6B; --cer:#118AB2; --rasp:#EF476F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#DCE5E8; font-family:"Instrument Sans",sans-serif; color:var(--ink); font-size:13px; }
+  .screen { width:1440px; min-height:900px; margin:0 auto 40px; display:flex; background:var(--bg); }
+  .axis { font:10.5px "JetBrains Mono",monospace; fill:#7A8D93; }
+
+  nav { width:76px; background:#fff; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:6px; flex-shrink:0; }
+  .mark { width:40px; height:40px; border-radius:12px; background:var(--ink); color:var(--sea); display:grid; place-items:center; font:700 20px "Instrument Sans"; margin-bottom:18px; }
+  nav a { width:60px; padding:9px 0 7px; border-radius:12px; text-align:center; font-size:10.5px; font-weight:600; color:var(--muted); }
+  nav a svg { display:block; margin:0 auto 4px; }
+  nav a.on { background:var(--ink); color:#fff; }
+  nav a.on svg { stroke:var(--sea); }
+
+  main { flex:1; padding:20px 24px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+  h1 { margin:0; font-size:22px; font-weight:700; letter-spacing:-.3px; }
+  .crumb { color:var(--muted); font-size:13px; }
+  .search { margin-left:auto; background:#fff; border-radius:9px; padding:8px 12px; width:300px; color:#93A4A9; }
+  .btn { background:var(--sea); color:var(--ink); border:0; border-radius:9px; padding:8px 14px; font:600 13px "Instrument Sans"; }
+  .btn.alt { background:#fff; }
+
+  .panel { background:#fff; border-radius:12px; padding:16px 18px; }
+  .panel h2 { margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .g { display:grid; gap:14px; margin-bottom:14px; }
+
+  .strip { display:grid; grid-template-columns:repeat(4,1fr); padding:0; }
+  .strip > div { padding:16px 20px; }
+  .strip > div + div { box-shadow:inset 1px 0 0 #EEF2F3; }
+  .strip .l { color:var(--muted); font-weight:500; }
+  .strip .v { font:600 26px "JetBrains Mono"; letter-spacing:-1px; margin:4px 0 2px; display:flex; align-items:baseline; gap:10px; }
+  .strip .v small { font:500 12px "JetBrains Mono"; color:var(--muted); letter-spacing:0; }
+  .spark { margin-top:6px; }
+  .rasp { color:var(--rasp); }
+
+  .stagebars { margin-top:12px; }
+  .sb { display:grid; grid-template-columns:96px 1fr 76px 76px; gap:10px; align-items:center; padding:7px 0; }
+  .sb + .sb { border-top:1px solid #F3F6F7; }
+  .sb .nm { display:flex; align-items:center; gap:8px; font-weight:600; }
+  .sb .nm i { width:8px; height:8px; border-radius:2px; }
+  .sb .tr { height:18px; background:#F0F4F5; border-radius:5px; position:relative; overflow:hidden; }
+  .sb .tr b { position:absolute; inset:0 auto 0 0; border-radius:5px; }
+  .sb .tr em { position:absolute; inset:0 auto 0 0; border-radius:5px; background:rgba(7,59,76,.22); }
+  .sb .num { font:500 12px "JetBrains Mono"; text-align:right; }
+  .sb .num.m { color:var(--muted); }
+  .sbh { display:grid; grid-template-columns:96px 1fr 76px 76px; gap:10px; font-size:11px; color:var(--muted); margin-top:10px; }
+  .sbh span:nth-child(n+3) { text-align:right; }
+
+  table { width:100%; border-collapse:collapse; margin-top:8px; }
+  td { padding:7px 4px; border-top:1px solid #F3F6F7; vertical-align:top; }
+  tr:first-child td { border-top:0; }
+  td.t { width:22px; } td.w { text-align:right; font:11px "JetBrains Mono"; color:var(--muted); white-space:nowrap; }
+  .ty { display:inline-block; width:18px; height:18px; border-radius:5px; text-align:center; line-height:18px; font-size:10px; font-weight:700; }
+  .t-call { background:#DDF1F8; color:var(--cer); } .t-email { background:#FFF1D1; color:#9A6A00; }
+  .t-note { background:#FDE6DE; color:#B4472A; } .t-stage { background:#D7F8EE; color:#047857; }
+  .who { color:var(--muted); font-size:12px; }
+  .cb { width:14px; height:14px; border:2px solid #B9C7CB; border-radius:4px; display:inline-block; }
+  .sec { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:10px 4px 2px; }
+  .legend { display:flex; gap:12px; font-size:11px; color:var(--muted); }
+  .legend span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; background:var(--c); }
+
+  /* pipeline */
+  .pstats { display:flex; gap:10px; margin-bottom:14px; }
+  .pstats .panel { padding:10px 16px; display:flex; gap:10px; align-items:baseline; }
+  .pstats b { font:600 18px "JetBrains Mono"; }
+  .pstats span { color:var(--muted); }
+  .filters { display:flex; gap:6px; margin-left:auto; }
+  .filters span { background:#fff; padding:7px 12px; border-radius:9px; color:var(--muted); font-weight:500; }
+  .filters span.on { background:var(--ink); color:#fff; }
+  .board { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; align-items:start; }
+  .col { background:#E7EDEF; border-radius:12px; padding:8px; }
+  .ch { background:#fff; border-radius:9px; padding:9px 10px; margin-bottom:8px; }
+  .ch .r1 { display:flex; align-items:center; gap:7px; font-weight:700; }
+  .ch .r1 i { width:8px; height:8px; border-radius:2px; }
+  .ch .r1 span { margin-left:auto; font:600 11px "JetBrains Mono"; color:var(--muted); background:var(--bg); padding:1px 7px; border-radius:6px; }
+  .ch .r2 { display:flex; justify-content:space-between; font:500 11px "JetBrains Mono"; color:var(--muted); margin-top:5px; }
+  .ch .r2 b { color:var(--ink); font-weight:600; }
+  .ch .meter { height:4px; border-radius:3px; margin-top:7px; }
+  .card { background:#fff; border-radius:9px; padding:9px 10px; margin-bottom:6px; }
+  .card .a { display:flex; justify-content:space-between; gap:6px; font-weight:600; line-height:1.3; }
+  .card .a .val { font:600 12px "JetBrains Mono"; white-space:nowrap; }
+  .card .b { display:flex; justify-content:space-between; align-items:center; margin-top:5px; color:var(--muted); font-size:11.5px; }
+  .card .b .dt { font:11px "JetBrains Mono"; white-space:nowrap; }
+  .ini { width:20px; height:20px; border-radius:50%; font-size:9px; font-weight:700; display:inline-grid; place-items:center; background:#E6ECEE; color:var(--ink); margin-right:5px; vertical-align:middle; }
+  .card.is-late .dt { color:var(--rasp); font-weight:600; }
+  .card.is-late { box-shadow:inset 0 0 0 1.5px var(--rasp); }
+  .lt { background:var(--rasp); color:#fff; font:700 9.5px "Instrument Sans"; padding:1px 5px; border-radius:4px; margin-left:4px; }
+  .card.dragging { transform:rotate(-2deg); box-shadow:0 12px 26px rgba(7,59,76,.22); }
+  .add { text-align:center; color:var(--muted); padding:7px; font-weight:600; border-radius:9px; }
+  .add:hover { background:#fff; }
+  .more { text-align:center; color:var(--muted); font-size:11px; padding:6px; }
+</style>
+<style>.optlabel{width:1440px;margin:0 auto;padding:28px 0 18px;font:700 40px "Instrument Sans",sans-serif;color:#073B4C;display:flex;align-items:center;gap:16px}.optlabel b{background:#073B4C;color:#06D6A0;border-radius:14px;padding:6px 20px}.optlabel span{font-weight:500;font-size:24px;color:#5E7076}</style>
+</head>
+<body>
+
+<script>
+  function navHTML(on){
+    var items=[["Home","M3 11l9-7 9 7v9H3z"],["Orgs","M4 20V6h7v14M13 20V10h7v10M2 20h20"],["People","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"],["Deals","M4 7h16v12H4zM9 7V4h6v3"],["Pipeline","M4 4v16M10 4v10M16 4v13M22 4v7"]];
+    return '<nav><div class="mark">A</div>'+items.map(function(it){
+      return '<a'+(it[0]===on?' class="on"':'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+it[1]+'"/></svg>'+it[0]+'</a>';
+    }).join("")+'</nav>';
+  }
+</script>
+
+<div class="optlabel"><b>Option C</b>Compact<span>· Dashboard</span></div>
+<!-- Screen 1: Dashboard -->
+<div class="screen">
+  <script>document.write(navHTML("Home"))</script>
+  <main>
+    <header>
+      <h1>Dashboard</h1><span class="crumb">Friday, December 12, 2026</span>
+      <div class="search">Search organizations, contacts, deals</div>
+      <button class="btn alt">Log activity</button><button class="btn">Add deal</button>
+    </header>
+
+    <div class="panel strip g">
+      <div><div class="l">Revenue won this month</div><div class="v">$30,500 <small>Nov $47,500</small></div><div class="spark" id="sp1"></div></div>
+      <div><div class="l">Open pipeline</div><div class="v">$612,000 <small>35 deals</small></div><div class="who">Across 4 open stages</div></div>
+      <div><div class="l">Expected revenue</div><div class="v">$168,450 <small>27.5% of open</small></div><div class="who">Value × chance of closing</div></div>
+      <div><div class="l">Follow-ups</div><div class="v"><span class="rasp">5</span> <small>overdue · 8 coming up</small></div><div class="who">Mark done from the list below</div></div>
+    </div>
+
+    <div class="g" style="grid-template-columns:1.4fr 1fr">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between"><h2>Revenue won by month</h2><span class="crumb">Last 12 months, US dollars</span></div>
+        <div id="line" style="margin-top:6px"></div>
+      </div>
+      <div class="panel">
+        <h2>Pipeline by stage</h2>
+        <div class="sbh"><span>Stage</span><span>Value, with expected shaded</span><span>Value</span><span>Expected</span></div>
+        <div class="stagebars" id="stagebars"></div>
+      </div>
+    </div>
+
+    <div class="g" style="grid-template-columns:1fr 1.2fr 1fr">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between"><h2>Won and lost</h2><div class="legend"><span style="--c:#06D6A0">Won</span><span style="--c:#F78C6B">Lost</span></div></div>
+        <div id="bars" style="margin-top:8px"></div>
+      </div>
+      <div class="panel"><h2>Recent activity</h2><table id="act"></table></div>
+      <div class="panel"><h2>Follow-ups</h2><table id="fu"></table></div>
+    </div>
+  </main>
+</div>
+
+<div class="optlabel"><b>Option C</b>Compact<span>· Pipeline</span></div>
+<!-- Screen 2: Pipeline -->
+<div class="screen">
+  <script>document.write(navHTML("Pipeline"))</script>
+  <main>
+    <header>
+      <h1>Pipeline</h1><span class="crumb">Drag cards between stages</span>
+      <div class="search">Search deals</div>
+      <button class="btn">Add deal</button>
+    </header>
+    <div class="pstats">
+      <div class="panel"><span>Open value</span><b>$612,000</b></div>
+      <div class="panel"><span>Expected revenue</span><b>$168,450</b></div>
+      <div class="panel"><span>Open deals</span><b>35</b></div>
+      <div class="panel"><span>Late</span><b class="rasp">3</b></div>
+      <div class="filters"><span class="on">All deals</span><span>Closing this month</span><span>Late only</span></div>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script>
+  var M = MOCK;
+  line.innerHTML = svgLine(M.revenueWon, 760, 250, { color:"#06D6A0", dots:true, area:true, id:"c" });
+  bars.innerHTML = svgBars(M.dealsWon, M.dealsLost, 420, 210, { colorA:"#06D6A0", colorB:"#F78C6B" });
+
+  function spark(vals, color){
+    var w=220,h=30,max=Math.max.apply(null,vals),min=Math.min.apply(null,vals);
+    var pts=vals.map(function(v,i){return (i*w/(vals.length-1)).toFixed(1)+','+(h-3-(h-6)*(v-min)/(max-min||1)).toFixed(1);}).join(' ');
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'"><polyline fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" points="'+pts+'"/></svg>';
+  }
+  sp1.innerHTML = spark(M.revenueWon, "#06D6A0");
+
+  var maxF = Math.max.apply(null, M.funnel.map(function(f){return f.value;}));
+  stagebars.innerHTML = M.funnel.map(function(f){
+    var s=stageOf(f.key), e=Math.round(f.value*s.prob/100);
+    return '<div class="sb"><span class="nm"><i style="background:'+s.color+'"></i>'+s.name+'</span>'+
+      '<span class="tr"><b style="width:'+(f.value/maxF*100)+'%;background:'+s.color+'"></b><em style="width:'+(e/maxF*100)+'%"></em></span>'+
+      '<span class="num">'+fmtMoney(f.value,true)+'</span><span class="num m">'+fmtMoney(e,true)+'</span></div>';
+  }).join("") + '<div class="sb" style="font-weight:700"><span>Total</span><span></span><span class="num">$612,000</span><span class="num">$168,450</span></div>';
+
+  var L = { call:"C", email:"E", note:"N", stage:"→" };
+  act.innerHTML = M.activity.map(function(a){
+    return '<tr><td class="t"><span class="ty t-'+a.type+'">'+L[a.type]+'</span></td><td>'+a.text+'<div class="who">'+a.who+'</div></td><td class="w">'+a.when.split(", ")[0]+'</td></tr>';
+  }).join("");
+  fu.innerHTML = '<tr><td colspan="3" class="sec rasp">Overdue · 5</td></tr>' +
+    M.followUps.overdue.map(function(f){ return '<tr><td class="t"><span class="cb"></span></td><td>'+f.text+'<div class="who">'+f.who+'</div></td><td class="w rasp">'+f.due+'</td></tr>'; }).join("") +
+    '<tr><td colspan="3" class="sec" style="color:#5E7076">Coming up · 8</td></tr>' +
+    M.followUps.soon.slice(0,2).map(function(f){ return '<tr><td class="t"><span class="cb"></span></td><td>'+f.text+'<div class="who">'+f.who+'</div></td><td class="w">'+f.due+'</td></tr>'; }).join("");
+
+  var counts = { new:11, qualified:9, proposal:9, negotiation:6, won:9, lost:4 };
+  var vals = { new:96500, qualified:148000, proposal:221500, negotiation:146000, won:118500, lost:52000 };
+  var people = ["MC","TA","DR","JP","SK","LB","RG","AN","KW"];
+  // Show more cards per column than A and B, to show density.
+  var extra = {
+    new: [["Ops metrics refresh","Pinecrest Software",5500,"Apr 10"],["Survey data cleanup","Riverside Family Clinic",3500,"Mar 20"]],
+    qualified: [["Clinic scheduling report","Mercy Valley Health",14500,"Feb 20"],["Shipment tracking BI","Harbor Freight Logistics",21000,"Mar 06"]],
+    proposal: [["Payer mix analysis","Lakeview Health Partners",19000,"Jan 28"]],
+    negotiation: [["Power BI license setup","Brightline Manufacturing",7500,"Dec 30"]],
+    won: [["Case load dashboard","Oakmont Legal Group",9500,"Oct 29"]],
+    lost: []
+  };
+  board.innerHTML = M.stages.map(function(s, si){
+    var closed = s.key==="won"||s.key==="lost";
+    var list = M.deals.filter(function(d){return d.stage===s.key;}).concat(extra[s.key].map(function(x){return {name:x[0],org:x[1],value:x[2],close:x[3],late:false};}));
+    var head = '<div class="ch"><div class="r1"><i style="background:'+s.color+'"></i>'+s.name+'<span>'+counts[s.key]+'</span></div>'+
+      '<div class="r2"><b>'+fmtMoney(vals[s.key])+'</b><span>'+(closed?'last 90 days':'exp '+fmtMoney(Math.round(vals[s.key]*s.prob/100),true)+' · '+s.prob+'%')+'</span></div>'+
+      '<div class="meter" style="background:'+s.color+';opacity:'+(closed?.35:1)+'"></div></div>';
+    var cards = list.map(function(d,i){
+      var p = people[(si*3+i)%people.length];
+      return '<div class="card'+(d.late?' is-late':'')+(s.key==="negotiation"&&i===1?' dragging':'')+'"><div class="a"><span>'+d.name+'</span><span class="val">'+fmtMoney(d.value,true)+'</span></div>'+
+        '<div class="b"><span><span class="ini">'+p+'</span>'+d.org+'</span><span class="dt">'+d.close+(d.late?'<span class="lt">Late</span>':'')+'</span></div></div>';
+    }).join("");
+    return '<div class="col">'+head+cards+(closed?'<div class="more">Older deals are in Deals</div>':'<div class="add">+ Add deal</div>')+'</div>';
+  }).join("");
+</script>
+</body>
+</html>
