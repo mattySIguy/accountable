@@ -1,9 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
 import TopBar from './components/TopBar';
-
-function Blank({ title }: { title: string }) {
-  return <h1>{title}</h1>;
-}
+import Contacts from './pages/Contacts';
+import Dashboard from './pages/Dashboard';
+import Deals from './pages/Deals';
+import Organizations from './pages/Organizations';
+import Pipeline from './pages/Pipeline';
+import { ContactPage, DealPage, OrganizationPage } from './pages/Records';
 
 export default function App() {
   return (
@@ -11,11 +13,14 @@ export default function App() {
       <TopBar />
       <main>
         <Routes>
-          <Route path="/" element={<Blank title="Dashboard" />} />
-          <Route path="/pipeline" element={<Blank title="Pipeline" />} />
-          <Route path="/deals" element={<Blank title="Deals" />} />
-          <Route path="/contacts" element={<Blank title="Contacts" />} />
-          <Route path="/organizations" element={<Blank title="Organizations" />} />
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/pipeline" element={<Pipeline />} />
+          <Route path="/deals" element={<Deals />} />
+          <Route path="/deals/:id" element={<DealPage />} />
+          <Route path="/contacts" element={<Contacts />} />
+          <Route path="/contacts/:id" element={<ContactPage />} />
+          <Route path="/organizations" element={<Organizations />} />
+          <Route path="/organizations/:id" element={<OrganizationPage />} />
         </Routes>
       </main>
     </>

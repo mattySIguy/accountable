@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 const TABS = [
   ['/', 'Dashboard'],
@@ -10,13 +10,11 @@ const TABS = [
 
 export default function TopBar() {
   return (
-    <header>
-      <strong>Accountable</strong>
-      <nav>
+    <header className="top">
+      <Link to="/" className="logo"><i />Accountable</Link>
+      <nav className="tabs">
         {TABS.map(([to, label]) => (
-          <NavLink key={to} to={to} end={to === '/'}>
-            {label}
-          </NavLink>
+          <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>
         ))}
       </nav>
     </header>
