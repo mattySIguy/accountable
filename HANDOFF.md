@@ -1,14 +1,14 @@
 # HANDOFF — accountable
 
 <!-- AUTO:BEGIN — rewritten by session-end-sync.sh; edit only below AUTO:END -->
-Updated: 2026-12-15 07:22 on branch `mvp`
+Updated: 2026-12-15 07:30 on branch `mvp`
 ### Recent commits
 ```
+b88b380 wip: autosave (2026-12-15 07:22)
 c66fba0 wip: autosave (2026-12-15 07:21)
 8a3a974 wip: autosave (2026-12-15 07:13)
 420198e Test: check command
 357cd0b Build: plan.md
-1255c70 Design: spec.md
 ```
 ### Files changed this session (uncommitted at close)
 ```
