@@ -11,7 +11,13 @@ export function useDelete(kind: DeleteKind, after?: () => void) {
   const [target, setTarget] = useState<{ id: number; name: string } | null>(null);
   const m = useMutation({
     mutationFn: (id: number) => api.remove(PATH[kind], id),
-    onSuccess: () => { setTarget(null); qc.invalidateQueries(); after?.(); },
+    // Drop the delete check first: refetching it would ask about a record that is gone.
+    onSuccess: () => {
+      setTarget(null);
+      qc.removeQueries({ queryKey: ['delete-check'] });
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'delete-check' });
+      after?.();
+    },
   });
   const dialog = target && (
     <ConfirmDelete kind={kind} id={target.id} name={target.name} onClose={() => setTarget(null)} onConfirm={() => m.mutate(target.id)} />

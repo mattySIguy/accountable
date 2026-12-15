@@ -6,7 +6,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { LateBadge } from '../components/Badges';
 import DealForm from '../components/forms/DealForm';
 import SidePanel from '../components/SidePanel';
@@ -15,13 +15,20 @@ import { boardTotals, columns as toColumns, isLate, neighbours, STAGE, STAGES, t
 import { day, money, moneyShort, percent, todayIso } from '../lib/format';
 import type { Deal, Stage } from '../lib/types';
 
+// A drag in progress, and when the last one ended, so the click that ends a drag doesn't also open the deal.
+let dragging = false;
+let moving = false;
+let lastDrop = 0;
+
 function Card({ deal, today }: { deal: Deal; today: string }) {
+  const navigate = useNavigate();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id, data: { stage: deal.stage } });
   const late = isLate(deal, today);
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} data-testid={`card-${deal.id}`} aria-label={deal.name}
+      onClick={() => { if (!dragging && Date.now() - lastDrop > 250) navigate(`/deals/${deal.id}`); }}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1,
-        background: late ? '#FFF0F3' : '#fff', borderRadius: 12, padding: 12, marginBottom: 8, cursor: 'grab',
+        background: late ? '#FFF0F3' : '#fff', borderRadius: 12, padding: 12, marginBottom: 8, cursor: 'pointer',
         boxShadow: '0 1px 2px rgba(7,59,76,.06), 0 4px 12px rgba(7,59,76,.05)' }}>
       <Link to={`/deals/${deal.id}`} style={{ fontWeight: 600, textDecoration: 'none', fontSize: 14 }} onPointerDown={(e) => e.stopPropagation()}>{deal.name}</Link>
       <div className="muted" style={{ fontSize: 12, margin: '2px 0 8px' }}>{deal.organization_name}</div>
@@ -85,6 +92,7 @@ export default function Pipeline() {
   };
 
   const onStart = (e: DragStartEvent) => {
+    dragging = true;
     setActive(deals.find((d) => d.id === e.active.id) ?? null);
     setDraft(cols);
   };
@@ -97,7 +105,15 @@ export default function Pipeline() {
     const card = draft[from].find((d) => d.id === e.active.id)!;
     const target = draft[to];
     const overIndex = target.findIndex((d) => d.id === e.over!.id);
-    const index = overIndex >= 0 ? overIndex : target.length;
+    // Drop below the card under the pointer when the dragged card is past its middle.
+    const r = e.active.rect.current.translated;
+    const below = r && overIndex >= 0 && r.top + r.height / 2 > e.over.rect.top + e.over.rect.height / 2;
+    const index = overIndex >= 0 ? overIndex + (below ? 1 : 0) : target.length;
+    // One column change per frame: the move shifts the layout, which can make the
+    // card look like it's over the old column again and bounce it back forever.
+    if (moving) return;
+    moving = true;
+    requestAnimationFrame(() => { moving = false; });
     setDraft({
       ...draft,
       [from]: draft[from].filter((d) => d.id !== card.id),
@@ -106,6 +122,8 @@ export default function Pipeline() {
   };
 
   const onEnd = async (e: DragEndEvent) => {
+    dragging = false;
+    lastDrop = Date.now();
     const c = draft;
     setActive(null);
     setDraft(null);
@@ -158,7 +176,7 @@ export default function Pipeline() {
           </div>
         </div>
       </div>
-      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onStart} onDragOver={onOver} onDragEnd={onEnd} onDragCancel={() => { setDraft(null); setActive(null); }}>
+      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onStart} onDragOver={onOver} onDragEnd={onEnd} onDragCancel={() => { dragging = false; lastDrop = Date.now(); setDraft(null); setActive(null); }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 12, alignItems: 'start' }}>
           {STAGES.map((s) => <Column key={s.key} stage={s.key} deals={shown[s.key]} today={today} hidden={hidden(s.key)} onAdd={() => setAdding(s.key)} />)}
         </div>
