@@ -1,37 +1,22 @@
 # HANDOFF — accountable
 
 <!-- AUTO:BEGIN — rewritten by session-end-sync.sh; edit only below AUTO:END -->
-Updated: 2026-12-15 07:48 on branch `mvp`
+Updated: 2026-12-16 00:00 on branch `mvp`
 ### Recent commits
 ```
+c539c91 Test: screen and browser tests, pipeline click and drag fixes
+1cd3769 wip: autosave (2026-12-15 07:48)
 915b00b wip: autosave (2026-12-15 07:30)
 b88b380 wip: autosave (2026-12-15 07:22)
 c66fba0 wip: autosave (2026-12-15 07:21)
-8a3a974 wip: autosave (2026-12-15 07:13)
-420198e Test: check command
 ```
 ### Files changed this session (uncommitted at close)
 ```
- M backend/config.py
- M backend/main.py
- M backend/seed.py
- M backend/tests/test_health.py
- M docs/STATUS.md
- M frontend/package.json
- M frontend/src/App.tsx
- M frontend/src/components/TopBar.tsx
- M frontend/src/main.tsx
- M package-lock.json
-?? backend/dashboard.py
-?? backend/db.py
-?? backend/repo.py
-?? backend/rules.py
-?? backend/schemas.py
-?? backend/tests/conftest.py
-?? backend/tests/test_activities.py
-?? backend/tests/test_crud.py
-?? backend/tests/test_dashboard.py
-?? backend/tests/test_deletes.py
+ M docs/screenshots/contacts-1440.png
+ M docs/screenshots/dashboard-1440.png
+ M docs/screenshots/deals-1440.png
+ M docs/screenshots/organizations-1440.png
+ M docs/screenshots/pipeline-1440.png
 
 ```
 <!-- AUTO:END -->
