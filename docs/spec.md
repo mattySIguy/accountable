@@ -1,30 +1,43 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design. The intent wins if the two ever disagree. The look follows the brand skill (`.claude/skills/brand/SKILL.md`). The stack follows `docs/TECH_STACK.md`.
+This spec describes the whole product as it stands today. It is the authority on what Accountable does. Each change has its own folder, `docs/changes/<branch name>/`, with an `intent.md` and a `plan.md`; when a change is merged, this spec is updated to match. The look follows the brand skill (`.claude/skills/brand/SKILL.md`). The stack follows `docs/TECH_STACK.md`.
 
-## Concerns
+## Problem
 
-Each concern was raised while writing this spec and has been answered by the product owner. The spec follows these answers.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
 
-1. **What an activity links to.** The intent says an activity relates to "the contact or deal". Decided: it can link to a contact, a deal, or both. Logged from a deal, it links to that deal and to the deal's main contact, if it has one. Logged from a contact, it links only to the contact. So a call logged on a deal also shows on the contact's timeline.
-2. **Stage-change entries.** Decided: they are stored as activities of a fourth type, `stage`, that the app writes by itself. They show in timelines and recent activity with their own icon. They can be edited and deleted like any other activity. They have no follow-up, and their type can't be changed.
-3. **A deleted contact's name.** The intent says their kept activities are "marked as belonging to a deleted contact". Decided: each activity keeps a copy of the contact's name when the contact is deleted, so recent activity reads "Call with Dana Reyes (deleted contact)" rather than just "deleted contact".
-4. **The main contact must work at the deal's organization.** Decided: on the deal form, the contact picker lists only contacts at the chosen organization. If the organization changes, a main contact who doesn't work there is cleared.
-5. **Won and Lost columns over time.** After a few years these two columns hold hundreds of cards. Decided: the board shows every open deal, but Won and Lost show only deals closed in the last 90 days, with a line such as "Showing the last 90 days. 42 more in Deals." The Deals table always shows everything.
-6. **Moving a deal out of Won or Lost.** The intent already sets its probability to the new stage's figure. Decided: its close date stays as it was, and the user can change it by hand.
-7. **"When it happened" for an activity.** Decided: a date and time, set to now by default. A follow-up date is a date only, with no time.
+## Product
 
-The charts cover the last 12 months, including the current one, by close date. The intent leaves this to the designer, so it isn't listed as a concern.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well, and feels sharp, modern and professional.
+
+- **Who uses it:** one salesperson, every day, on their own computer. The sample data pictures a small data and BI consulting firm, but the app works for any small business.
+- **Five sections:** Dashboard (the landing page), Organizations, Contacts, Deals and Pipeline.
+- **Four kinds of record:** organization, contact, deal and activity.
+- **How it runs:** locally, with one documented command, on Mac, Linux and Windows. It needs no internet connection and is reachable only from the computer it runs on. Every change is saved at once and is still there after a refresh or restart. One command resets the data to the sample data.
+- **Not built yet:** sign-in, user accounts or several users; dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+
+## Decisions
+
+1. **What an activity links to.** It can link to a contact, a deal, or both. Logged from a deal, it links to that deal and to the deal's main contact, if it has one. Logged from a contact, it links only to the contact. So a call logged on a deal also shows on the contact's timeline.
+2. **Stage-change entries.** They are stored as activities of a fourth type, `stage`, that the app writes by itself. They show in timelines and recent activity with their own icon. They can be edited and deleted like any other activity. They have no follow-up, and their type can't be changed.
+3. **A deleted contact's name.** Their kept activities are marked as belonging to a deleted contact: each activity keeps a copy of the contact's name, so recent activity reads "Call with Dana Reyes (deleted contact)".
+4. **The main contact must work at the deal's organization.** On the deal form, the contact picker lists only contacts at the chosen organization. If the organization changes, a main contact who doesn't work there is cleared. If a contact moves to another organization, they are taken off as main contact of the old organization's deals; their activities are kept.
+5. **Won and Lost columns over time.** The board shows every open deal, but Won and Lost show only deals closed in the last 90 days, with a line such as "Showing the last 90 days. 42 more in Deals." The Deals table always shows everything.
+6. **Moving a deal out of Won or Lost.** Its probability becomes the new stage's figure. Its close date stays as it was, and the user can change it by hand.
+7. **"When it happened" for an activity.** A date and time, set to now by default. A follow-up date is a date only, with no time.
+8. **Charts** cover the last 12 months, including the current one, by close date.
+9. **"Today"** is the computer's local date, on both the server and the browser. Date-only fields are compared as plain dates, with no time zones.
+10. **Sample data** is written only on the very first start, or by `npm run seed`. Deleting every record never brings the samples back on its own.
+11. **Local only.** Both servers listen on `127.0.0.1`, never on the network, because there is no sign-in.
+12. **A failed move on the board** shows a message and reloads the board from the server, so the screen always matches what is saved.
 
 ## Requirements
 
-Numbers refer to the success criteria in `docs/intent.md`.
-
 ### General
 
-- R1. `npm run dev` starts the backend and frontend together, the same way on Mac, Linux and Windows, and prints the address to open. The browser lands on the dashboard (criterion 1). `docs/STATUS.md` documents it.
-- R2. On first start, or after `npm run seed`, the database holds the sample data (criteria 1, 2).
-- R3. Every change is saved to the database at once. A refresh or restart shows it (criterion 2).
+- R1. `npm run dev` starts the backend and frontend together, the same way on Mac, Linux and Windows, and prints the address to open. The browser lands on the dashboard. `docs/STATUS.md` documents it.
+- R2. On first start, or after `npm run seed`, the database holds the sample data.
+- R3. Every change is saved to the database at once. A refresh or restart shows it.
 - R4. Works with no internet connection. Fonts are bundled with the app, not loaded from Google at run time.
 - R5. Lists, the board and the dashboard load in under one second with 5,000 records in all.
 - R6. Money is always shown in US dollars with the currency, such as `$12,500` in tables and `$1.2M` in chart labels, with the full figure on hover.
@@ -34,45 +47,45 @@ Numbers refer to the success criteria in `docs/intent.md`.
 - R7. Each table has a search box that matches any text column as you type.
 - R8. Clicking a column heading sorts by it. Clicking again reverses the order.
 - R9. An "Add" button opens a form in a side panel. Each row has edit and delete actions.
-- R10. A required field left empty blocks saving and says which field is missing. A contact or deal can't be saved without an organization (criterion 2).
+- R10. A required field left empty blocks saving and says which field is missing. A contact or deal can't be saved without an organization.
 - R11. Clicking a row's name opens its page.
-- R12. Contacts has a status filter: All, Lead, Qualified, Customer (criterion 3).
-- R13. Deals shows stage, value, probability, close date, organization and main contact. A late deal (open, with a close date before today) has a Raspberry "Late" badge and its date in Raspberry (criterion 4).
+- R12. Contacts has a status filter: All, Lead, Qualified, Customer.
+- R13. Deals shows stage, value, probability, close date, organization and main contact. A late deal (open, with a close date before today) has a Raspberry "Late" badge and its date in Raspberry.
 
 ### Deleting
 
 - R14. Every delete asks first, in a dialog that says what will happen to linked records.
 - R15. An organization with contacts or deals can't be deleted. The dialog says so, lists them with links, and offers only "Close".
-- R16. Deleting a contact keeps their deals with no main contact and keeps their activities, per concern 3.
+- R16. Deleting a contact keeps their deals with no main contact and keeps their activities, per decision 3.
 - R17. Deleting a deal deletes its activities, including its stage-change entries.
 - R18. Deleting an activity deletes only that activity.
 
 ### Record pages
 
-- R19. An organization's page shows its details, its contacts and its deals (criterion 3).
-- R20. A contact's page shows their details, a link to their organization, their deals, and their timeline (criterion 3).
+- R19. An organization's page shows its details, its contacts and its deals.
+- R20. A contact's page shows their details, a link to their organization, their deals, and their timeline.
 - R21. A deal's page shows its details, links to its organization and main contact, and its timeline.
-- R22. Timelines list activities newest first, with type icon, description, date, and follow-up if any (criterion 5).
+- R22. Timelines list activities newest first, with type icon, description, date, and follow-up if any.
 - R23. A "Log activity" button on contact and deal pages opens a form: type (note, call, email), description, when it happened, optional follow-up date.
-- R24. Activities in a timeline can be edited, deleted, and their follow-up marked done. Stage-change entries can be edited and deleted too, but have no follow-up (concern 2).
+- R24. Activities in a timeline can be edited, deleted, and their follow-up marked done. Stage-change entries can be edited and deleted too, but have no follow-up (decision 2).
 
 ### Deals and stages
 
 - R25. When a deal's stage changes, by drag or by form:
   - its probability becomes the new stage's usual figure (New 5, Qualified 20, Proposal 40, Negotiation 70, Won 100, Lost 0);
   - a stage-change activity "Moved from Proposal to Negotiation" is written;
-  - if the new stage is Won or Lost, its close date becomes today (criterion 4).
+  - if the new stage is Won or Lost, its close date becomes today.
 - R26. A probability set by hand is kept until the stage changes.
 - R27. Expected revenue of a deal is value × probability.
 
 ### Pipeline
 
 - R28. Six columns, one per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost.
-- R29. Dragging a card to another column changes its stage (R25). Dragging within or across columns puts it exactly where it was dropped, and it stays there after a refresh (criterion 4).
+- R29. Dragging a card to another column changes its stage (R25). Dragging within or across columns puts it exactly where it was dropped, and it stays there after a refresh.
 - R30. The board header shows the total value and expected revenue of all open deals. Each column header shows its card count, total value and expected revenue. All of these update as soon as a card moves.
 - R31. Each column has "Add deal", which opens the deal form with that stage set.
 - R32. A late card shows the Raspberry "Late" badge.
-- R33. Won and Lost show the last 90 days only (concern 5).
+- R33. Won and Lost show the last 90 days only (decision 5).
 
 ### Dashboard
 
@@ -81,8 +94,8 @@ Numbers refer to the success criteria in `docs/intent.md`.
 - R36. Bar chart: deals won and lost by month, last 12 months, side by side.
 - R37. Pipeline visual: a funnel of the open stages, showing value at each stage and expected revenue.
 - R38. Recent activity: the latest 10 activities of any kind, including stage changes, each linked to its contact or deal.
-- R39. Follow-ups: open follow-ups in two groups, Overdue and Coming up (next 14 days), each with a checkbox to mark it done (criterion 5).
-- R40. All figures come from the data and update after a deal is won or a follow-up is added, without a restart (criterion 6).
+- R39. Follow-ups: open follow-ups in two groups, Overdue and Coming up (next 14 days), each with a checkbox to mark it done.
+- R40. All figures come from the data and update after a deal is won or a follow-up is added, without a restart.
 
 ## Design
 
@@ -167,7 +180,7 @@ Where Option B and the layout below differ, Option B wins:
 
 ### Sample data
 
-Written by `npm run seed`, and on first start when the database is new. Dates are relative to the day it runs, so the data always looks current.
+Written by `npm run seed`, and on the very first start only (decision 10). Dates are relative to the day it runs, so the data always looks current.
 
 - About 25 organizations: clinics, hospitals, a health system, manufacturers, logistics firms, software companies, a law firm, a nonprofit.
 - About 70 contacts across all three statuses.
