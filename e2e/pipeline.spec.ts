@@ -81,3 +81,55 @@ test('dropping a card does not open the deal', async ({ page, request }) => {
   await expect(page.getByRole('region', { name: 'Qualified column' }).getByTestId(`card-${deal.id}`)).toBeVisible();
   await expect(page).toHaveURL(/\/pipeline$/);
 });
+
+/** Drags one card onto another, landing just above or just below it. */
+async function dragOnto(page: Page, from: string, to: string, where: 'above' | 'below') {
+  await page.getByTestId(to).scrollIntoViewIfNeeded();
+  const a = (await page.getByTestId(from).boundingBox())!;
+  const b = (await page.getByTestId(to).boundingBox())!;
+  // The board places a card by where the whole card sits, not where the pointer is,
+  // so move the card so its top edge lands a little above or below the target's top edge.
+  const grabY = a.y + a.height - 15; // the name at the top is a link, not a drag handle
+  const shift = (b.y - a.y) + (where === 'above' ? -0.2 : 0.2) * b.height;
+  await page.mouse.move(a.x + a.width / 2, grabY);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2, grabY - 10, { steps: 5 });
+  await page.mouse.move(b.x + b.width / 2, grabY + shift, { steps: 20 });
+  await page.mouse.up();
+}
+
+async function order(request: import('@playwright/test').APIRequestContext, ids: number[]) {
+  const all: { id: number; position: number }[] = await (await request.get('/api/deals')).json();
+  return all.filter((d) => ids.includes(d.id)).sort((x, y) => x.position - y.position).map((d) => d.id);
+}
+
+test('drag within a column: to the top, then to the middle, and it stays after a refresh', async ({ page, request }) => {
+  const clean = watchConsole(page);
+  const org = await addOrg(request);
+  // New deals go to the top of their column, so this column reads c, b, a.
+  const a = await addDeal(request, org.id, { stage: 'negotiation', probability: 70 });
+  const b = await addDeal(request, org.id, { stage: 'negotiation', probability: 70 });
+  const c = await addDeal(request, org.id, { stage: 'negotiation', probability: 70 });
+  const ids = [a.id, b.id, c.id];
+  expect(await order(request, ids)).toEqual([c.id, b.id, a.id]);
+
+  await page.setViewportSize({ width: 1440, height: 1200 }); // all three cards on screen at once
+  await page.goto('/pipeline');
+  await dragOnto(page, `card-${a.id}`, `card-${c.id}`, 'above');
+  await expect.poll(() => order(request, ids)).toEqual([a.id, c.id, b.id]);
+
+  await dragOnto(page, `card-${b.id}`, `card-${c.id}`, 'above');
+  await expect.poll(() => order(request, ids)).toEqual([a.id, b.id, c.id]);
+
+  // No stage entry for a move within a column.
+  const acts = await (await request.get(`/api/activities?deal_id=${a.id}`)).json();
+  expect(acts).toEqual([]);
+
+  await page.reload();
+  const col = page.getByRole('region', { name: 'Negotiation column' });
+  await expect(col.getByTestId(`card-${c.id}`)).toBeVisible();
+  const shown = await col.locator('[data-testid^="card-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+  const mine = shown.filter((t) => ids.map((i) => `card-${i}`).includes(t!));
+  expect(mine).toEqual([`card-${a.id}`, `card-${b.id}`, `card-${c.id}`]);
+  clean();
+});

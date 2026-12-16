@@ -18,9 +18,11 @@
 
 - Pipeline: clicking anywhere on a card opens the deal (a drop doesn't). Fixed a crash when a card crossed into another column (it bounced between columns in a loop).
 
-Tests today: 62 pytest, 14 Vitest, 21 Playwright, all passing.
+- Review (Stage 5, `docs/REVIEW.md`): no Important findings. Added the missing e2e tests from plan.md's Proof: `start.spec` (lands on dashboard with charts; no request leaves the computer), `activities.spec` (log a call with a follow-up, see it on the dashboard, mark it done; stage change in the deal timeline), `dashboard.spec` (win a deal on the board, revenue won this month goes up), and drag within a column in `pipeline.spec`.
+
+Tests today: 62 pytest, 14 Vitest, 27 Playwright, all passing.
 
 ## Next
 
-- e2e still to write: activities, dashboard figures, data kept after restart, no outside network (start.spec), drag within a column and to top/middle/bottom.
+- e2e still to write: data kept after restart; drop at the top, middle and bottom of another column.
 - Phase 8: speed check, 1280px screenshots, smoke script and GitHub Actions on three systems, walk-through by hand, AGENTS.md.
