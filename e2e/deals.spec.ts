@@ -37,7 +37,10 @@ test('deleting a deal removes it', async ({ page, request }) => {
   await page.goto('/deals');
   await page.getByLabel('Search deals').fill(deal.name);
   await row(page, deal.name).getByRole('button', { name: 'Delete' }).click();
-  await page.getByRole('dialog', { name: 'Delete' }).getByRole('button', { name: 'Delete' }).click();
+  await page
+    .getByRole('dialog', { name: 'Delete' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
   await expect(row(page, deal.name)).toHaveCount(0);
   expect((await request.get(`/api/deals/${deal.id}`)).status()).toBe(404);
 });

@@ -1,4 +1,5 @@
 """Request bodies. Required fields are checked here (R10)."""
+
 from datetime import date, datetime
 from typing import Annotated, Literal
 

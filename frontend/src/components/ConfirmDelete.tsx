@@ -1,42 +1,115 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import type { DeleteCheck } from '../lib/types';
+import Overlay from './Overlay';
 
 export type DeleteKind = 'organization' | 'contact' | 'deal' | 'activity';
 
-export default function ConfirmDelete({ kind, id, name, onConfirm, onClose }: {
-  kind: DeleteKind; id: number; name: string; onConfirm: () => void; onClose: () => void;
-}) {
-  const { data } = useQuery({ queryKey: ['delete-check', kind, id], queryFn: () => api.deleteCheck(kind, id), gcTime: 0 });
-  let message = '';
-  if (data && !data.blocked) {
-    if (kind === 'organization') message = 'This organization has no contacts or deals.';
-    if (kind === 'contact') {
-      const n = data.deals?.length ?? 0;
-      message = `${n} deal${n === 1 ? '' : 's'} will stay with no main contact. ${data.activity_count} activit${data.activity_count === 1 ? 'y' : 'ies'} will be kept and marked as a deleted contact.`;
-    }
-    if (kind === 'deal') message = `Its ${data.activity_count} activit${data.activity_count === 1 ? 'y' : 'ies'} will be deleted too, including stage changes.`;
-    if (kind === 'activity') message = 'Only this activity will be deleted.';
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** What deleting this record will do to the records linked to it. */
+export function deleteMessage(kind: DeleteKind, check: DeleteCheck): string {
+  const activities = plural(check.activity_count ?? 0, 'activity', 'activities');
+  switch (kind) {
+    case 'organization':
+      return 'This organization has no contacts or deals.';
+    case 'contact':
+      return `${plural(check.deals?.length ?? 0, 'deal', 'deals')} will stay with no main contact. ${activities} will be kept and marked as a deleted contact.`;
+    case 'deal':
+      return `Its ${activities} will be deleted too, including stage changes.`;
+    case 'activity':
+      return 'Only this activity will be deleted.';
   }
+}
+
+function LinkedList({
+  title,
+  items,
+  path,
+  onClose,
+}: {
+  title: string;
+  items?: { id: number; name: string }[];
+  path: string;
+  onClose: () => void;
+}) {
+  if (!items?.length) return null;
   return (
     <>
-      <div className="overlay" onClick={onClose} />
+      <b>{title}</b>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link to={`/${path}/${item.id}`} onClick={onClose}>
+              {item.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Blocked({
+  name,
+  check,
+  onClose,
+}: {
+  name: string;
+  check: DeleteCheck;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      <h2 style={{ marginTop: 0 }}>{name} can't be deleted</h2>
+      <p>It still has contacts or deals. Move them to another organization or delete them first.</p>
+      <LinkedList title="Contacts" items={check.contacts} path="contacts" onClose={onClose} />
+      <LinkedList title="Deals" items={check.deals} path="deals" onClose={onClose} />
+      <div className="actions">
+        <button className="btn ghost" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </>
+  );
+}
+
+export default function ConfirmDelete({
+  kind,
+  id,
+  name,
+  onConfirm,
+  onClose,
+}: {
+  kind: DeleteKind;
+  id: number;
+  name: string;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const { data } = useQuery({
+    queryKey: ['delete-check', kind, id],
+    queryFn: () => api.deleteCheck(kind, id),
+    gcTime: 0,
+  });
+  return (
+    <>
+      <Overlay onClose={onClose} />
       <div className="dialog" role="dialog" aria-label="Delete">
         {data?.blocked ? (
-          <>
-            <h2 style={{ marginTop: 0 }}>{name} can't be deleted</h2>
-            <p>It still has contacts or deals. Move them to another organization or delete them first.</p>
-            {!!data.contacts?.length && (<><b>Contacts</b><ul>{data.contacts.map((c) => <li key={c.id}><Link to={`/contacts/${c.id}`} onClick={onClose}>{c.name}</Link></li>)}</ul></>)}
-            {!!data.deals?.length && (<><b>Deals</b><ul>{data.deals.map((d) => <li key={d.id}><Link to={`/deals/${d.id}`} onClick={onClose}>{d.name}</Link></li>)}</ul></>)}
-            <div className="actions"><button className="btn ghost" onClick={onClose}>Close</button></div>
-          </>
+          <Blocked name={name} check={data} onClose={onClose} />
         ) : (
           <>
             <h2 style={{ marginTop: 0 }}>Delete {name}?</h2>
-            <p>{data ? message : 'Checking linked records…'}</p>
+            <p>{data ? deleteMessage(kind, data) : 'Checking linked records…'}</p>
             <div className="actions">
-              <button className="btn ghost" onClick={onClose}>Cancel</button>
-              <button className="btn danger" disabled={!data} onClick={onConfirm}>Delete</button>
+              <button className="btn ghost" onClick={onClose}>
+                Cancel
+              </button>
+              <button className="btn danger" disabled={!data} onClick={onConfirm}>
+                Delete
+              </button>
             </div>
           </>
         )}

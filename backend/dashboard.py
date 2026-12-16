@@ -1,5 +1,7 @@
 """Builds the GET /api/dashboard response."""
+
 from datetime import date, timedelta
+from typing import Any
 
 from sqlalchemy import Connection, and_, select
 
@@ -30,10 +32,14 @@ def build_dashboard(conn: Connection, today: date) -> dict:
     won = [d for d in rows if d["stage"] == "won" and d["close_date"]]
     lost = [d for d in rows if d["stage"] == "lost" and d["close_date"]]
 
-    won_this_month = [d for d in won if _month_key(d["close_date"]) == this_month and d["close_date"] <= today]
+    won_this_month = [
+        d for d in won if _month_key(d["close_date"]) == this_month and d["close_date"] <= today
+    ]
 
     months = last_12_months(today)
-    monthly = {k: {"month": k, "revenue": 0, "won": 0, "lost": 0} for k in months}
+    monthly: dict[str, dict[str, Any]] = {
+        k: {"month": k, "revenue": 0, "won": 0, "lost": 0} for k in months
+    }
     for d in won:
         k = _month_key(d["close_date"])
         if k in monthly and d["close_date"] <= today:
@@ -52,7 +58,9 @@ def build_dashboard(conn: Connection, today: date) -> dict:
                 "stage": stage,
                 "count": len(ds),
                 "value": sum(d["value_usd"] for d in ds),
-                "expected": round(sum(rules.expected(d["value_usd"], d["probability"]) for d in ds), 2),
+                "expected": round(
+                    sum(rules.expected(d["value_usd"], d["probability"]) for d in ds), 2
+                ),
             }
         )
 
@@ -76,7 +84,9 @@ def build_dashboard(conn: Connection, today: date) -> dict:
     recent = [
         dict(r._mapping)
         for r in conn.execute(
-            repo._activity_select().order_by(activities.c.occurred_at.desc(), activities.c.id.desc()).limit(10)
+            repo._activity_select()
+            .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+            .limit(10)
         )
     ]
 
@@ -87,9 +97,13 @@ def build_dashboard(conn: Connection, today: date) -> dict:
             "won_this_month_count": len(won_this_month),
             "open_pipeline_value": sum(d["value_usd"] for d in open_deals),
             "open_deal_count": len(open_deals),
-            "expected_revenue": round(sum(rules.expected(d["value_usd"], d["probability"]) for d in open_deals), 2),
+            "expected_revenue": round(
+                sum(rules.expected(d["value_usd"], d["probability"]) for d in open_deals), 2
+            ),
             "overdue_follow_ups": len(overdue),
-            "late_deals": sum(1 for d in open_deals if rules.is_late(d["stage"], d["close_date"], today)),
+            "late_deals": sum(
+                1 for d in open_deals if rules.is_late(d["stage"], d["close_date"], today)
+            ),
         },
         "monthly": list(monthly.values()),
         "funnel": funnel,

@@ -16,5 +16,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Commands
 
 - `npm run dev`: start the app (backend on 127.0.0.1:8000, frontend on http://127.0.0.1:5173)
-- `npm test`: run every test (backend pytest, frontend Vitest, Playwright end-to-end in Chrome). Fails if any test fails. Tests use a throwaway database, never the real one.
+- `npm test`: run every test (backend pytest, frontend Vitest, Playwright end-to-end in Chrome). Fails if any test fails, or if unit test coverage is under 80%. Tests use a throwaway database, never the real one.
+- `npm run check`: run this before saying a change is done. It runs every check and fails if any fails: Prettier and ESLint (TypeScript, React Hooks, accessibility), ruff format and ruff check, a complexity limit of 15 per function, tsc and ty, gitleaks, and `npm test`. Fix what it finds; don't weaken a rule without asking
+- `npm run check:quick`: the same checks without the end-to-end tests
+- `npm run format`: fix the formatting (Prettier and ruff format)
 - `npm run seed`: reset to the sample data (Phase 3; placeholder for now)

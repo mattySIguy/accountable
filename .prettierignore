@@ -1,0 +1,13 @@
+node_modules
+.claude
+.mcp.json
+dist
+coverage
+test-results
+playwright-report
+course
+community_contributions
+docs
+*.md
+package-lock.json
+uv.lock

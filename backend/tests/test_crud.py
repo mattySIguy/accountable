@@ -6,7 +6,9 @@ from backend import config
 def test_crud_organization(client, make):
     org = make.org(website="acme.test")
     assert client.get(f"/api/organizations/{org['id']}").json()["website"] == "acme.test"
-    r = client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Health", "industry": "Healthcare"})
+    r = client.put(
+        f"/api/organizations/{org['id']}", json={"name": "Acme Health", "industry": "Healthcare"}
+    )
     assert r.json()["name"] == "Acme Health"
     assert [o["name"] for o in client.get("/api/organizations").json()] == ["Acme Health"]
     assert client.delete(f"/api/organizations/{org['id']}").status_code == 204
@@ -66,7 +68,9 @@ def test_status_filter(client, make):
 def test_main_contact_from_other_org_refused(client, make):
     a, b = make.org("A"), make.org("B")
     c = make.contact(b["id"])
-    r = client.post("/api/deals", json={"name": "X", "organization_id": a["id"], "contact_id": c["id"]})
+    r = client.post(
+        "/api/deals", json={"name": "X", "organization_id": a["id"], "contact_id": c["id"]}
+    )
     assert r.status_code == 422
     assert r.json()["detail"][0]["loc"][-1] == "contact_id"
 
@@ -92,7 +96,9 @@ def test_stage_change_through_put(client, make):
     body = r.json()
     assert body["stage"] == "proposal" and body["probability"] == 40
     assert body["position"] < client.get(f"/api/deals/{other['id']}").json()["position"]
-    entries = [a for a in client.get(f"/api/activities?deal_id={d['id']}").json() if a["type"] == "stage"]
+    entries = [
+        a for a in client.get(f"/api/activities?deal_id={d['id']}").json() if a["type"] == "stage"
+    ]
     assert [e["description"] for e in entries] == ["Moved from New to Proposal"]
 
     r = client.put(f"/api/deals/{d['id']}", json={**body, "stage": "won"})

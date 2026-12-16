@@ -7,8 +7,22 @@ afterEach(cleanup);
 
 const rows = [{ name: 'Beta' }, { name: 'Alpha' }, { name: 'Gamma' }];
 const columns = [{ accessorKey: 'name', header: 'Name' }];
-const setup = () => render(<DataTable data={rows} columns={columns} onEdit={vi.fn()} onDelete={vi.fn()} searchLabel="Search" empty="None yet" />);
-const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent);
+const setup = () =>
+  render(
+    <DataTable
+      data={rows}
+      columns={columns}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+      searchLabel="Search"
+      empty="None yet"
+    />,
+  );
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0].textContent);
 
 test('search filters rows', () => {
   setup();

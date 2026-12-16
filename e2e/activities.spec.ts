@@ -7,7 +7,10 @@ function inDays(n: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-test('log a call with a follow-up, see it on the dashboard, mark it done', async ({ page, request }) => {
+test('log a call with a follow-up, see it on the dashboard, mark it done', async ({
+  page,
+  request,
+}) => {
   const clean = watchConsole(page);
   const org = await addOrg(request);
   const contact = await addContact(request, org.id);
@@ -23,7 +26,9 @@ test('log a call with a follow-up, see it on the dashboard, mark it done', async
   await expect(panel).toHaveCount(0);
 
   // Newest first: the new call is at the top of the timeline.
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText(text);
+  await expect(
+    page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first(),
+  ).toContainText(text);
 
   await page.goto('/');
   const comingUp = page.getByRole('region', { name: 'Coming up' });

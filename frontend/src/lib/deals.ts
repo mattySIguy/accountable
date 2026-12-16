@@ -8,7 +8,10 @@ export const STAGES: { key: Stage; label: string; color: string; text: string; p
   { key: 'won', label: 'Won', color: '#073B4C', text: '#FFFFFF', prob: 100 },
   { key: 'lost', label: 'Lost', color: '#8A9BA1', text: '#FFFFFF', prob: 0 },
 ];
-export const STAGE = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<Stage, (typeof STAGES)[number]>;
+export const STAGE = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<
+  Stage,
+  (typeof STAGES)[number]
+>;
 export const OPEN: Stage[] = ['new', 'qualified', 'proposal', 'negotiation'];
 
 export const isOpen = (stage: Stage) => OPEN.includes(stage);
@@ -17,7 +20,8 @@ export function isLate(d: Pick<Deal, 'stage' | 'close_date'>, today: string): bo
   return isOpen(d.stage) && !!d.close_date && d.close_date < today;
 }
 
-export const expected = (d: Pick<Deal, 'value_usd' | 'probability'>) => (d.value_usd * d.probability) / 100;
+export const expected = (d: Pick<Deal, 'value_usd' | 'probability'>) =>
+  (d.value_usd * d.probability) / 100;
 
 export function totals(deals: Pick<Deal, 'value_usd' | 'probability'>[]) {
   return {
@@ -46,6 +50,44 @@ export function columns(deals: Deal[], today: string): Record<Stage, Deal[]> {
   for (const d of deals) if (onBoard(d, today)) out[d.stage].push(d);
   for (const s of STAGES) out[s.key].sort((a, b) => a.position - b.position || a.id - b.id);
   return out;
+}
+
+/** The column after a card already in it is dropped on the card `overId`. */
+export function dropInto<T extends Pick<Deal, 'id'>>(
+  column: T[],
+  id: number,
+  overId: string | number,
+): T[] {
+  const from = column.findIndex((d) => d.id === id);
+  const to = column.findIndex((d) => d.id === overId);
+  if (to < 0 || to === from) return column;
+  const rest = column.filter((d) => d.id !== id);
+  rest.splice(to, 0, column[from]);
+  return rest;
+}
+
+export const sameOrder = (a: Pick<Deal, 'id'>[], b: Pick<Deal, 'id'>[]) =>
+  a.map((d) => d.id).join() === b.map((d) => d.id).join();
+
+/** Position for a card dropped at `index` in `column` (the column without the moving card). */
+export function positionAt(column: Pick<Deal, 'position'>[], index: number): number {
+  const before = column[index - 1]?.position;
+  const after = column[index]?.position;
+  if (before === undefined) return after === undefined ? 1 : after - 1;
+  return after === undefined ? before + 1 : (before + after) / 2;
+}
+
+/** The deal as it looks straight after a move, before the server answers. */
+export function movedDeal(deal: Deal, stage: Stage, position: number, today: string): Deal {
+  if (deal.stage === stage) return { ...deal, position };
+  const closing = stage === 'won' || stage === 'lost';
+  return {
+    ...deal,
+    stage,
+    position,
+    probability: STAGE[stage].prob,
+    close_date: closing ? today : deal.close_date,
+  };
 }
 
 /** Neighbours for a card dropped at `index` in `column` (the column without the moving card). */

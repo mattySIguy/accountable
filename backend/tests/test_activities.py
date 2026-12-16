@@ -7,7 +7,9 @@ def test_deal_activity_links_main_contact(client, make):
     d = make.deal(org["id"], contact_id=c["id"])
     a = make.activity(deal_id=d["id"])
     assert a["contact_id"] == c["id"]
-    assert [x["id"] for x in client.get(f"/api/activities?contact_id={c['id']}").json()] == [a["id"]]
+    assert [x["id"] for x in client.get(f"/api/activities?contact_id={c['id']}").json()] == [
+        a["id"]
+    ]
 
 
 def _stage_entry(client, make):
@@ -35,7 +37,9 @@ def test_stage_entry_rules(client, make):
 def test_cannot_create_stage_or_unlinked(client, make):
     org = make.org()
     c = make.contact(org["id"])
-    r = client.post("/api/activities", json={"type": "stage", "description": "x", "contact_id": c["id"]})
+    r = client.post(
+        "/api/activities", json={"type": "stage", "description": "x", "contact_id": c["id"]}
+    )
     assert r.status_code == 422
     r = client.post("/api/activities", json={"type": "note", "description": "x"})
     assert r.status_code == 422

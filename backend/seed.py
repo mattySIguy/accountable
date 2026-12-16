@@ -3,13 +3,14 @@
 Dates are relative to `today`, and a fixed random seed makes every run the same.
 Run with `npm run seed` (or `python -m backend.seed`) to wipe and reload.
 """
+
 import random
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, Engine, func, select
 
 from backend import rules
-from backend.db import activities, contacts, deals, get_engine, meta, organizations
+from backend.db import activities, contacts, deals, get_engine, inserted_id, meta, organizations
 
 ORGS = [
     ("Riverbend Family Clinic", "Healthcare", "riverbendclinic.com"),
@@ -40,39 +41,115 @@ ORGS = [
 ]
 
 FIRST = [
-    "Dana", "Marcus", "Priya", "Elena", "James", "Aisha", "Tom", "Grace", "Luis", "Hannah",
-    "Kevin", "Mei", "Omar", "Sarah", "Daniel", "Fatima", "Ryan", "Chloe", "Victor", "Nina",
-    "Ben", "Rosa", "Arjun", "Laura", "Sam",
+    "Dana",
+    "Marcus",
+    "Priya",
+    "Elena",
+    "James",
+    "Aisha",
+    "Tom",
+    "Grace",
+    "Luis",
+    "Hannah",
+    "Kevin",
+    "Mei",
+    "Omar",
+    "Sarah",
+    "Daniel",
+    "Fatima",
+    "Ryan",
+    "Chloe",
+    "Victor",
+    "Nina",
+    "Ben",
+    "Rosa",
+    "Arjun",
+    "Laura",
+    "Sam",
 ]
 LAST = [
-    "Reyes", "Chen", "Patel", "Novak", "Okafor", "Brooks", "Lindqvist", "Morales", "Kim", "Fischer",
-    "Haddad", "Turner", "Nguyen", "Walsh", "Romero", "Singh", "Baker", "Duarte", "Ito", "Hughes",
+    "Reyes",
+    "Chen",
+    "Patel",
+    "Novak",
+    "Okafor",
+    "Brooks",
+    "Lindqvist",
+    "Morales",
+    "Kim",
+    "Fischer",
+    "Haddad",
+    "Turner",
+    "Nguyen",
+    "Walsh",
+    "Romero",
+    "Singh",
+    "Baker",
+    "Duarte",
+    "Ito",
+    "Hughes",
 ]
 TITLES = [
-    "Practice Manager", "Director of Operations", "CFO", "Head of Finance", "IT Director",
-    "Clinical Operations Lead", "Revenue Cycle Manager", "COO", "Data Manager", "Controller",
-    "VP Operations", "Office Manager", "Quality Director", "Supply Chain Manager",
+    "Practice Manager",
+    "Director of Operations",
+    "CFO",
+    "Head of Finance",
+    "IT Director",
+    "Clinical Operations Lead",
+    "Revenue Cycle Manager",
+    "COO",
+    "Data Manager",
+    "Controller",
+    "VP Operations",
+    "Office Manager",
+    "Quality Director",
+    "Supply Chain Manager",
 ]
 DEAL_NAMES = [
-    "Patient wait-time dashboard", "Power BI rollout", "Monthly finance reporting", "CRM data cleanup",
-    "Revenue cycle dashboard", "Bed occupancy report", "Inventory analytics", "Sales reporting refresh",
-    "Data warehouse setup", "KPI scorecard", "Claims denial analysis", "Shipment tracking dashboard",
-    "Board reporting pack", "Staffing forecast model", "Donor reporting", "Power BI training",
-    "Excel to Power BI migration", "Quality metrics dashboard", "Cash flow reporting", "Data audit",
+    "Patient wait-time dashboard",
+    "Power BI rollout",
+    "Monthly finance reporting",
+    "CRM data cleanup",
+    "Revenue cycle dashboard",
+    "Bed occupancy report",
+    "Inventory analytics",
+    "Sales reporting refresh",
+    "Data warehouse setup",
+    "KPI scorecard",
+    "Claims denial analysis",
+    "Shipment tracking dashboard",
+    "Board reporting pack",
+    "Staffing forecast model",
+    "Donor reporting",
+    "Power BI training",
+    "Excel to Power BI migration",
+    "Quality metrics dashboard",
+    "Cash flow reporting",
+    "Data audit",
 ]
 NOTES = {
     "call": [
-        "Intro call about their reporting needs", "Walked through the demo dashboard",
-        "Discussed scope and timeline", "Checked in on the data access request",
-        "Talked through pricing options", "Follow-up call after the proposal",
+        "Intro call about their reporting needs",
+        "Walked through the demo dashboard",
+        "Discussed scope and timeline",
+        "Checked in on the data access request",
+        "Talked through pricing options",
+        "Follow-up call after the proposal",
     ],
     "email": [
-        "Sent the proposal", "Shared sample reports", "Sent the statement of work",
-        "Answered questions about Power BI licences", "Sent meeting notes", "Shared the project plan",
+        "Sent the proposal",
+        "Shared sample reports",
+        "Sent the statement of work",
+        "Answered questions about Power BI licences",
+        "Sent meeting notes",
+        "Shared the project plan",
     ],
     "note": [
-        "Decision expected after their board meeting", "Budget approved for next quarter",
-        "They use Excel exports today", "Needs sign-off from IT", "Competing quote from a larger firm",
+        "Decision expected after their board meeting",
+        "Budget approved for next quarter",
+        "They use Excel exports today",
+        "Needs sign-off from IT",
+        "Competing quote from a larger firm",
         "Wants a pilot before a full rollout",
     ],
 }
@@ -92,31 +169,41 @@ def _at(day: date, rng: random.Random, today: date) -> datetime:
     return datetime.combine(day, time(hour, minute))
 
 
-def _insert(conn: Connection, today: date) -> None:
-    rng = random.Random(2026)
-    start = datetime.combine(today - timedelta(days=400), time(9))
-
+def _insert_organizations(conn: Connection, start: datetime) -> list[int]:
     org_ids = []
     for name, industry, site in ORGS:
         r = conn.execute(
             organizations.insert().values(
-                name=name, industry=industry, website=site, notes=None, created_at=start, updated_at=start
+                name=name,
+                industry=industry,
+                website=site,
+                notes=None,
+                created_at=start,
+                updated_at=start,
             )
         )
-        org_ids.append(r.inserted_primary_key[0])
+        org_ids.append(inserted_id(r))
+    return org_ids
 
-    contacts_by_org: dict[int, list[tuple[int, str]]] = {o: [] for o in org_ids}
-    contact_rows = []
+
+def _unique_name(rng: random.Random, used: set[str]) -> str:
+    while True:
+        name = f"{rng.choice(FIRST)} {rng.choice(LAST)}"
+        if name not in used:
+            used.add(name)
+            return name
+
+
+def _insert_contacts(
+    conn: Connection, rng: random.Random, org_ids: list[int], start: datetime
+) -> list[tuple[int, str, int]]:
     statuses = ["lead"] * 25 + ["qualified"] * 20 + ["customer"] * 25
     rng.shuffle(statuses)
-    used = set()
+    used: set[str] = set()
+    contact_rows = []
     for i in range(N_CONTACTS):
         org_id = org_ids[i % len(org_ids)] if i < len(org_ids) * 2 else rng.choice(org_ids)
-        while True:
-            name = f"{rng.choice(FIRST)} {rng.choice(LAST)}"
-            if name not in used:
-                used.add(name)
-                break
+        name = _unique_name(rng, used)
         first, last = name.lower().split(" ")
         domain = ORGS[org_ids.index(org_id)][2]
         r = conn.execute(
@@ -131,11 +218,12 @@ def _insert(conn: Connection, today: date) -> None:
                 updated_at=start,
             )
         )
-        cid = r.inserted_primary_key[0]
-        contacts_by_org[org_id].append((cid, name))
-        contact_rows.append((cid, name, org_id))
+        contact_rows.append((inserted_id(r), name, org_id))
+    return contact_rows
 
-    # Deals: stage and close date per deal.
+
+def _plan_deals(rng: random.Random, today: date) -> list[tuple[str, date]]:
+    """Stage and close date per deal, with exactly N_LATE open deals past their close date."""
     plan: list[tuple[str, date]] = []
     for i in range(N_WON):
         # A few won this month, the rest spread over the past 12 months.
@@ -153,7 +241,6 @@ def _insert(conn: Connection, today: date) -> None:
         else:
             close = today + timedelta(days=rng.randint(7, 150))
         plan.append((stage, close))
-    # Make sure exactly N_LATE open deals are late.
     late_now = sum(1 for s, d in plan if rules.is_late(s, d, today))
     for idx in range(len(plan) - 1, -1, -1):
         if late_now >= N_LATE:
@@ -162,16 +249,27 @@ def _insert(conn: Connection, today: date) -> None:
         if rules.is_open(s) and not rules.is_late(s, d, today):
             plan[idx] = (s, today - timedelta(days=rng.randint(3, 40)))
             late_now += 1
+    return plan
 
+
+def _insert_deals(
+    conn: Connection,
+    rng: random.Random,
+    today: date,
+    org_ids: list[int],
+    contacts_by_org: dict[int, list[int]],
+) -> list[tuple[int, str, date, int | None]]:
     deal_rows = []
     position = {s: 0.0 for s in rules.STAGES}
-    for i, (stage, close) in enumerate(plan):
+    for i, (stage, close) in enumerate(_plan_deals(rng, today)):
         org_id = rng.choice(org_ids)
         people = contacts_by_org[org_id]
-        contact_id = rng.choice(people)[0] if people and rng.random() < 0.9 else None
+        contact_id = rng.choice(people) if people and rng.random() < 0.9 else None
         value = rng.randint(5, 170) * 500
         position[stage] += 1
-        created = datetime.combine(min(close, today) - timedelta(days=rng.randint(20, 90)), time(10))
+        created = datetime.combine(
+            min(close, today) - timedelta(days=rng.randint(20, 90)), time(10)
+        )
         r = conn.execute(
             deals.insert().values(
                 name=DEAL_NAMES[i % len(DEAL_NAMES)],
@@ -186,64 +284,87 @@ def _insert(conn: Connection, today: date) -> None:
                 updated_at=created,
             )
         )
-        deal_rows.append((r.inserted_primary_key[0], stage, close, contact_id, created))
+        deal_rows.append((inserted_id(r), stage, close, contact_id))
+    return deal_rows
 
-    acts = []
 
-    def add(type_, desc, when, contact_id=None, deal_id=None, fu=None, done=False):
-        acts.append(
-            dict(
-                type=type_,
-                description=desc,
-                occurred_at=when,
-                contact_id=contact_id,
-                deal_id=deal_id,
-                deleted_contact_name=None,
-                follow_up_date=fu,
-                follow_up_done=done,
-                created_at=when,
-                updated_at=when,
-            )
-        )
+def _activity(type_, desc, when, contact_id=None, deal_id=None, fu=None, done=False) -> dict:
+    return {
+        "type": type_,
+        "description": desc,
+        "occurred_at": when,
+        "contact_id": contact_id,
+        "deal_id": deal_id,
+        "deleted_contact_name": None,
+        "follow_up_date": fu,
+        "follow_up_done": done,
+        "created_at": when,
+        "updated_at": when,
+    }
 
-    # Stage entries: every closed deal, and every open deal past New.
+
+def _stage_entries(rng: random.Random, today: date, deal_rows) -> list[dict]:
+    """A stage entry for every closed deal, and every open deal past New."""
     order = rules.STAGES[:4]
-    for deal_id, stage, close, contact_id, created in deal_rows:
+    acts = []
+    for deal_id, stage, close, contact_id in deal_rows:
         if stage in rules.CLOSED_STAGES:
             prev = rng.choice(["proposal", "negotiation"])
-            add("stage", rules.stage_entry_text(prev, stage), _at(min(close, today), rng, today), contact_id, deal_id)
+            day = min(close, today)
         elif stage != "new":
             prev = order[order.index(stage) - 1]
             day = today - timedelta(days=rng.randint(1, 30))
-            add("stage", rules.stage_entry_text(prev, stage), _at(day, rng, today), contact_id, deal_id)
+        else:
+            continue
+        text = rules.stage_entry_text(prev, stage)
+        acts.append(_activity("stage", text, _at(day, rng, today), contact_id, deal_id))
+    return acts
 
-    # Open follow-ups: exactly N_OVERDUE overdue and N_UPCOMING in the next two weeks.
+
+def _open_follow_ups(rng: random.Random, today: date, contact_rows) -> list[dict]:
+    """Exactly N_OVERDUE overdue follow-ups and N_UPCOMING in the next two weeks."""
+    acts = []
     for i in range(N_OVERDUE + N_UPCOMING):
-        cid, name, org_id = contact_rows[(i * 5) % len(contact_rows)]
+        cid, _, _ = contact_rows[(i * 5) % len(contact_rows)]
         t = rng.choice(["call", "email", "note"])
         if i < N_OVERDUE:
             fu = today - timedelta(days=rng.randint(1, 12))
         else:
             fu = today + timedelta(days=rng.randint(1, 13))
         when = _at(today - timedelta(days=rng.randint(15, 30)), rng, today)
-        add(t, rng.choice(NOTES[t]), when, cid, None, fu, False)
+        acts.append(_activity(t, rng.choice(NOTES[t]), when, cid, None, fu, False))
+    return acts
 
-    # Everything else: past notes, calls and emails, some with follow-ups already done.
+
+def _past_activity(rng: random.Random, today: date, deal_rows, contact_rows) -> dict:
+    """A past note, call or email, sometimes with a follow-up already done."""
+    t = rng.choice(["call", "call", "email", "email", "note"])
+    when = _at(today - timedelta(days=rng.randint(1, 120)), rng, today)
+    if rng.random() < 0.5:
+        deal_id, _, _, contact_id = rng.choice(deal_rows)
+    else:
+        contact_id, _, _ = rng.choice(contact_rows)
+        deal_id = None
+    fu = None
+    done = False
+    if rng.random() < 0.15:
+        fu = (when + timedelta(days=rng.randint(2, 10))).date()
+        done = True
+    return _activity(t, rng.choice(NOTES[t]), when, contact_id, deal_id, fu, done)
+
+
+def _insert(conn: Connection, today: date) -> None:
+    rng = random.Random(2026)
+    start = datetime.combine(today - timedelta(days=400), time(9))
+    org_ids = _insert_organizations(conn, start)
+    contact_rows = _insert_contacts(conn, rng, org_ids, start)
+    contacts_by_org: dict[int, list[int]] = {o: [] for o in org_ids}
+    for cid, _, org_id in contact_rows:
+        contacts_by_org[org_id].append(cid)
+    deal_rows = _insert_deals(conn, rng, today, org_ids, contacts_by_org)
+    acts = _stage_entries(rng, today, deal_rows) + _open_follow_ups(rng, today, contact_rows)
     while len(acts) < N_ACTIVITIES:
-        t = rng.choice(["call", "call", "email", "email", "note"])
-        when = _at(today - timedelta(days=rng.randint(1, 120)), rng, today)
-        if rng.random() < 0.5:
-            deal_id, _, _, contact_id, _ = rng.choice(deal_rows)
-        else:
-            contact_id, _, _ = rng.choice(contact_rows)
-            deal_id = None
-        fu = None
-        done = False
-        if rng.random() < 0.15:
-            fu = (when + timedelta(days=rng.randint(2, 10))).date()
-            done = True
-        add(t, rng.choice(NOTES[t]), when, contact_id, deal_id, fu, done)
-
+        acts.append(_past_activity(rng, today, deal_rows, contact_rows))
     conn.execute(activities.insert(), acts)
 
 

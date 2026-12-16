@@ -13,7 +13,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 0, refetchOnWindowFocus: false, retry: false } } });
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 0, refetchOnWindowFocus: false, retry: false } },
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

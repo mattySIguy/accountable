@@ -6,7 +6,10 @@ test('filter contacts by status', async ({ page, request }) => {
   const lead = await addContact(request, org.id, undefined, 'lead');
   const customer = await addContact(request, org.id, undefined, 'customer');
   await page.goto('/contacts');
-  await page.getByRole('group', { name: 'Status filter' }).getByRole('button', { name: 'Customer' }).click();
+  await page
+    .getByRole('group', { name: 'Status filter' })
+    .getByRole('button', { name: 'Customer' })
+    .click();
   await expect(row(page, customer.name)).toBeVisible();
   await expect(row(page, lead.name)).toHaveCount(0);
 });

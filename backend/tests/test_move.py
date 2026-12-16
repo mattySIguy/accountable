@@ -2,9 +2,13 @@ from datetime import date
 
 
 def _column(client, stage):
-    return [d["id"] for d in sorted(
-        (d for d in client.get("/api/deals").json() if d["stage"] == stage), key=lambda d: d["position"]
-    )]
+    return [
+        d["id"]
+        for d in sorted(
+            (d for d in client.get("/api/deals").json() if d["stage"] == stage),
+            key=lambda d: d["position"],
+        )
+    ]
 
 
 def test_move_across_columns(client, make):
@@ -12,11 +16,16 @@ def test_move_across_columns(client, make):
     a = make.deal(org["id"], "A", stage="qualified")
     b = make.deal(org["id"], "B", stage="qualified")  # top, so order is B, A
     d = make.deal(org["id"], "D")
-    r = client.post(f"/api/deals/{d['id']}/move", json={"stage": "qualified", "before_id": b["id"], "after_id": a["id"]})
+    r = client.post(
+        f"/api/deals/{d['id']}/move",
+        json={"stage": "qualified", "before_id": b["id"], "after_id": a["id"]},
+    )
     assert r.status_code == 200
     assert r.json()["stage"] == "qualified" and r.json()["probability"] == 20
     assert _column(client, "qualified") == [b["id"], d["id"], a["id"]]
-    entries = [x for x in client.get(f"/api/activities?deal_id={d['id']}").json() if x["type"] == "stage"]
+    entries = [
+        x for x in client.get(f"/api/activities?deal_id={d['id']}").json() if x["type"] == "stage"
+    ]
     assert len(entries) == 1 and entries[0]["description"] == "Moved from New to Qualified"
 
 
@@ -57,7 +66,10 @@ def test_order_survives_fresh_read_and_renumbering(client, make):
     # Drop each one between B and the card after it, many times, forcing the gap to shrink to nothing.
     last = a["id"]
     for o in others:
-        r = client.post(f"/api/deals/{o['id']}/move", json={"stage": "new", "before_id": b["id"], "after_id": last})
+        r = client.post(
+            f"/api/deals/{o['id']}/move",
+            json={"stage": "new", "before_id": b["id"], "after_id": last},
+        )
         assert r.status_code == 200
         last = o["id"]
     expected = [b["id"]] + [o["id"] for o in reversed(others)] + [a["id"]]

@@ -41,7 +41,12 @@ def test_saved_probability_used(client, make):
     org = make.org()
     make.deal(org["id"], value_usd=10000, stage="proposal", probability=10)
     assert board()["figures"]["expected_revenue"] == 1000
-    assert board()["funnel"][2] == {"stage": "proposal", "count": 1, "value": 10000, "expected": 1000}
+    assert board()["funnel"][2] == {
+        "stage": "proposal",
+        "count": 1,
+        "value": 10000,
+        "expected": 1000,
+    }
 
 
 def test_twelve_months(client, make):
@@ -92,7 +97,9 @@ def test_follow_up_cutoffs(client, make):
     }
     ids = {}
     for label, when in due.items():
-        ids[label] = make.activity(contact_id=c["id"], description=label, follow_up_date=when.isoformat())["id"]
+        ids[label] = make.activity(
+            contact_id=c["id"], description=label, follow_up_date=when.isoformat()
+        )["id"]
     done = make.activity(contact_id=c["id"], description="done", follow_up_date="2026-12-10")
     set_activity(done["id"], follow_up_done=True)
     fu = board()["follow_ups"]
@@ -106,7 +113,9 @@ def test_recent_activity(client, make):
     c = make.contact(org["id"], "Dana Reyes")
     gone = make.contact(org["id"], "Sam Ito")
     for i in range(11):
-        make.activity(contact_id=c["id"], description=f"a{i}", occurred_at=f"2026-01-{i + 1:02d}T09:00:00")
+        make.activity(
+            contact_id=c["id"], description=f"a{i}", occurred_at=f"2026-01-{i + 1:02d}T09:00:00"
+        )
     make.activity(contact_id=gone["id"], description="kept", occurred_at="2026-11-01T09:00:00")
     client.delete(f"/api/contacts/{gone['id']}")
     d = make.deal(org["id"])

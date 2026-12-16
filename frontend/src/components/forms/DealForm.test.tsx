@@ -7,7 +7,10 @@ import DealForm from './DealForm';
 vi.mock('../../lib/api', () => ({
   ApiError: class extends Error {},
   api: {
-    organizations: vi.fn(async () => [{ id: 1, name: 'Acme' }, { id: 2, name: 'Globex' }]),
+    organizations: vi.fn(async () => [
+      { id: 1, name: 'Acme' },
+      { id: 2, name: 'Globex' },
+    ]),
     contacts: vi.fn(async () => [
       { id: 10, name: 'Ana (Acme)', organization_id: 1 },
       { id: 20, name: 'Gus (Globex)', organization_id: 2 },
@@ -16,11 +19,22 @@ vi.mock('../../lib/api', () => ({
   },
 }));
 
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
-const show = () => render(<QueryClientProvider client={new QueryClient()}><DealForm onDone={vi.fn()} /></QueryClientProvider>);
+const show = () =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DealForm onDone={vi.fn()} />
+    </QueryClientProvider>,
+  );
 const select = (label: string) => screen.getByLabelText(label) as HTMLSelectElement;
-const contactNames = () => within(select('Main contact')).getAllByRole('option').map((o) => o.textContent);
+const contactNames = () =>
+  within(select('Main contact'))
+    .getAllByRole('option')
+    .map((o) => o.textContent);
 
 test("contact list shows only the chosen organization's contacts and clears on organization change", async () => {
   show();
@@ -43,7 +57,7 @@ test('save is blocked without an organization', async () => {
   expect(api.saveDeal).not.toHaveBeenCalled();
 });
 
-test('changing stage sets that stage\'s usual probability', async () => {
+test("changing stage sets that stage's usual probability", async () => {
   show();
   await screen.findByRole('option', { name: 'Acme' });
   fireEvent.change(select('Stage'), { target: { value: 'negotiation' } });

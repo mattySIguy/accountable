@@ -13,12 +13,18 @@ test('add, search, edit and delete an empty organization', async ({ page }) => {
   await page.getByLabel('Search organizations').fill(name);
   await expect(page.getByRole('row')).toHaveCount(2);
   await row(page, name).getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('dialog', { name: 'Edit organization' }).getByLabel('Industry').fill('Freight');
+  await page
+    .getByRole('dialog', { name: 'Edit organization' })
+    .getByLabel('Industry')
+    .fill('Freight');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(row(page, name)).toContainText('Freight');
   await row(page, name).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('This organization has no contacts or deals.')).toBeVisible();
-  await page.getByRole('dialog', { name: 'Delete' }).getByRole('button', { name: 'Delete' }).click();
+  await page
+    .getByRole('dialog', { name: 'Delete' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
   await expect(page.getByText('Nothing matches that search.')).toBeVisible();
   clean();
 });
@@ -34,7 +40,10 @@ test('sorting by name flips order on a second click', async ({ page }) => {
   await expect(page.getByRole('row').nth(1)).not.toHaveText(first!);
 });
 
-test('an organization with contacts cannot be deleted and lists them', async ({ page, request }) => {
+test('an organization with contacts cannot be deleted and lists them', async ({
+  page,
+  request,
+}) => {
   const org = await addOrg(request);
   const contact = await addContact(request, org.id);
   await page.goto('/organizations');

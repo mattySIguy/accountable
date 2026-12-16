@@ -6,19 +6,28 @@ import ConfirmDelete from './ConfirmDelete';
 
 vi.mock('../lib/api', () => ({
   api: {
-    deleteCheck: vi.fn(async (kind: string) => kind === 'organization'
-      ? { blocked: true, contacts: [{ id: 1, name: 'Ana Cruz' }], deals: [{ id: 2, name: 'Big renewal' }] }
-      : { blocked: false, activity_count: 3 }),
+    deleteCheck: vi.fn(async (kind: string) =>
+      kind === 'organization'
+        ? {
+            blocked: true,
+            contacts: [{ id: 1, name: 'Ana Cruz' }],
+            deals: [{ id: 2, name: 'Big renewal' }],
+          }
+        : { blocked: false, activity_count: 3 },
+    ),
   },
 }));
 
 afterEach(cleanup);
 
-const show = (kind: 'organization' | 'deal') => render(
-  <QueryClientProvider client={new QueryClient()}>
-    <MemoryRouter><ConfirmDelete kind={kind} id={1} name="Acme" onConfirm={vi.fn()} onClose={vi.fn()} /></MemoryRouter>
-  </QueryClientProvider>,
-);
+const show = (kind: 'organization' | 'deal') =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <ConfirmDelete kind={kind} id={1} name="Acme" onConfirm={vi.fn()} onClose={vi.fn()} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
 
 test('blocked organization shows only Close and lists the linked records', async () => {
   show('organization');

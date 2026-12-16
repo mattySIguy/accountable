@@ -1,4 +1,5 @@
 """Business rules as pure functions. No database calls."""
+
 from datetime import date, timedelta
 
 STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"]
@@ -47,10 +48,8 @@ def position_between(before: float | None, after: float | None) -> float | None:
 
     Returns None when the two are too close and the column needs renumbering.
     """
-    if before is None and after is None:
-        return 1.0
     if before is None:
-        return after - 1.0
+        return 1.0 if after is None else after - 1.0
     if after is None:
         return before + 1.0
     if after - before < MIN_GAP * 2:

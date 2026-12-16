@@ -2,17 +2,26 @@
   "name": "accountable",
   "private": true,
   "type": "module",
-  "workspaces": ["frontend"],
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"node scripts/run.mjs api\" \"npm --workspace frontend run dev\"",
     "seed": "node scripts/run.mjs seed",
-    "test:backend": "uv run pytest -q backend/tests",
-    "test:unit": "npm run test:backend && npm --workspace frontend run test",
+    "test:backend": "uv run pytest -q backend/tests --cov --cov-report=term-missing:skip-covered",
+    "test:unit": "npm run test:backend && npm --workspace frontend run test -- --coverage",
     "test:e2e": "playwright test",
-    "test": "npm run test:unit && npm run test:e2e"
+    "test": "npm run test:unit && npm run test:e2e",
+    "format": "prettier --write . && uv run ruff format backend",
+    "lint": "prettier --check . && npm --workspace frontend run lint && uv run ruff format --check backend && uv run ruff check backend",
+    "typecheck": "npm --workspace frontend run typecheck && uv run ty check backend",
+    "secrets": "gitleaks dir . --no-banner --redact",
+    "check:quick": "npm run lint && npm run typecheck && npm run secrets && npm run test:unit",
+    "check": "npm run check:quick && npm run test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "prettier": "^3.10.3"
   }
 }

@@ -41,9 +41,15 @@ def test_counts_and_shape():
         assert len(dash["follow_ups"]["overdue"]) == 5
         assert len(dash["follow_ups"]["upcoming"]) == 8
         assert dash["figures"]["revenue_won_this_month"] > 0
-        closed = conn.execute(select(deals.c.id).where(deals.c.stage.in_(rules.CLOSED_STAGES))).scalars().all()
+        closed = (
+            conn.execute(select(deals.c.id).where(deals.c.stage.in_(rules.CLOSED_STAGES)))
+            .scalars()
+            .all()
+        )
         with_entry = set(
-            conn.execute(select(activities.c.deal_id).where(activities.c.type == "stage")).scalars().all()
+            conn.execute(select(activities.c.deal_id).where(activities.c.type == "stage"))
+            .scalars()
+            .all()
         )
         assert closed and all(d in with_entry for d in closed)
         statuses = set(conn.execute(select(contacts.c.status)).scalars().all())

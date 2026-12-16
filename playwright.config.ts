@@ -17,7 +17,17 @@ export default defineConfig({
   testDir: 'e2e',
   use: { baseURL: 'http://127.0.0.1:5183', channel: 'chrome' },
   webServer: [
-    { command: 'node scripts/run.mjs api', url: 'http://127.0.0.1:8010/api/health', env, reuseExistingServer: false },
-    { command: 'npm --workspace frontend run dev', url: 'http://127.0.0.1:5183', env, reuseExistingServer: false },
+    {
+      command: 'node scripts/run.mjs api',
+      url: 'http://127.0.0.1:8010/api/health',
+      env,
+      reuseExistingServer: false,
+    },
+    {
+      command: 'npm --workspace frontend run dev',
+      url: 'http://127.0.0.1:5183',
+      env,
+      reuseExistingServer: false,
+    },
   ],
 });

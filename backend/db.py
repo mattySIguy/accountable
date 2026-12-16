@@ -1,9 +1,11 @@
 """Tables and the database engine (SQLAlchemy Core, SQLite)."""
+
 from functools import lru_cache
 
 from sqlalchemy import (
     Boolean,
     Column,
+    CursorResult,
     Date,
     DateTime,
     Engine,
@@ -98,6 +100,14 @@ meta = Table(
     Column("id", Integer, primary_key=True),
     Column("first_setup_done", Boolean, nullable=False, default=False),
 )
+
+
+def inserted_id(result: CursorResult) -> int:
+    """The id of the row an insert just added."""
+    key = result.inserted_primary_key
+    if key is None:
+        raise RuntimeError("The insert returned no id")
+    return key[0]
 
 
 def _foreign_keys_on(dbapi_connection, _record) -> None:

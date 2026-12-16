@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { watchConsole } from './helpers';
 
-test('opening the app lands on the dashboard with sample data, charts and funnel', async ({ page }) => {
+test('opening the app lands on the dashboard with sample data, charts and funnel', async ({
+  page,
+}) => {
   const clean = watchConsole(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeAttached();
@@ -19,7 +21,8 @@ test('no request leaves the computer (fonts are bundled)', async ({ page }) => {
   const outside: string[] = [];
   page.on('request', (r) => {
     const url = new URL(r.url());
-    if (!['127.0.0.1', 'localhost'].includes(url.hostname) && url.protocol !== 'data:') outside.push(r.url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname) && url.protocol !== 'data:')
+      outside.push(r.url());
   });
   for (const path of ['/', '/organizations', '/contacts', '/deals', '/pipeline']) {
     await page.goto(path);

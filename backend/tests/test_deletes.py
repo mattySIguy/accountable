@@ -27,7 +27,7 @@ def test_contact_delete_keeps_deals_and_activities(client, make):
     a = make.activity(contact_id=c["id"])
     assert client.delete(f"/api/contacts/{c['id']}").status_code == 204
     assert client.get(f"/api/deals/{d['id']}").json()["contact_id"] is None
-    kept = [x for x in client.get("/api/activities").json() if x["id"] == a["id"]][0]
+    kept = next(x for x in client.get("/api/activities").json() if x["id"] == a["id"])
     assert kept["contact_id"] is None
     assert kept["deleted_contact_name"] == "Dana Reyes"
 

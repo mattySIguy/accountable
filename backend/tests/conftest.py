@@ -36,7 +36,10 @@ def make(client):
             return r.json()
 
         def deal(self, org_id, name="Power BI rollout", **kw):
-            r = client.post("/api/deals", json={"name": name, "organization_id": org_id, "value_usd": 10000, **kw})
+            r = client.post(
+                "/api/deals",
+                json={"name": name, "organization_id": org_id, "value_usd": 10000, **kw},
+            )
             assert r.status_code == 201, r.text
             return r.json()
 

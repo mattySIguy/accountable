@@ -9,12 +9,20 @@ const STATUS: Record<Status, [string, string]> = {
 
 export function StageBadge({ stage }: { stage: Stage }) {
   const s = STAGE[stage];
-  return <span className="badge" style={{ background: s.color, color: s.text }}>{s.label}</span>;
+  return (
+    <span className="badge" style={{ background: s.color, color: s.text }}>
+      {s.label}
+    </span>
+  );
 }
 
 export function StatusBadge({ status }: { status: Status }) {
   const [label, bg] = STATUS[status];
-  return <span className="badge" style={{ background: bg }}>{label}</span>;
+  return (
+    <span className="badge" style={{ background: bg }}>
+      {label}
+    </span>
+  );
 }
 
 export function LateBadge() {

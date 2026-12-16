@@ -9,7 +9,14 @@ TODAY = date(2026, 12, 15)
 
 @pytest.mark.parametrize(
     "stage,prob",
-    [("new", 5), ("qualified", 20), ("proposal", 40), ("negotiation", 70), ("won", 100), ("lost", 0)],
+    [
+        ("new", 5),
+        ("qualified", 20),
+        ("proposal", 40),
+        ("negotiation", 70),
+        ("won", 100),
+        ("lost", 0),
+    ],
 )
 def test_stage_probability(stage, prob):
     assert rules.stage_probability(stage) == prob
@@ -29,12 +36,16 @@ def test_moving_out_of_won_keeps_close_date():
 
 
 def test_hand_set_probability_kept_without_stage_change():
-    changes, entry = rules.apply_stage_change({"stage": "proposal", "probability": 55}, "proposal", TODAY)
+    changes, entry = rules.apply_stage_change(
+        {"stage": "proposal", "probability": 55}, "proposal", TODAY
+    )
     assert changes == {} and entry is None
 
 
 def test_probability_replaced_on_stage_change():
-    changes, _ = rules.apply_stage_change({"stage": "proposal", "probability": 55}, "negotiation", TODAY)
+    changes, _ = rules.apply_stage_change(
+        {"stage": "proposal", "probability": 55}, "negotiation", TODAY
+    )
     assert changes["probability"] == 70
 
 
