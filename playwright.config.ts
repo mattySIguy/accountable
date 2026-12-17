@@ -15,6 +15,9 @@ process.env.ACCOUNTABLE_DB = env.ACCOUNTABLE_DB;
 
 export default defineConfig({
   testDir: 'e2e',
+  // On CI, also write the HTML report so a failed run can upload it.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  forbidOnly: !!process.env.CI,
   use: { baseURL: 'http://127.0.0.1:5183', channel: 'chrome' },
   webServer: [
     {
