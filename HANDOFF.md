@@ -1,23 +1,19 @@
 # HANDOFF — accountable
 
 <!-- AUTO:BEGIN — rewritten by session-end-sync.sh; edit only below AUTO:END -->
-Updated: 2026-12-16 00:00 on branch `mvp`
+Updated: 2026-12-17 09:48 on branch `harness`
 ### Recent commits
 ```
-c539c91 Test: screen and browser tests, pipeline click and drag fixes
-1cd3769 wip: autosave (2026-12-15 07:48)
-915b00b wip: autosave (2026-12-15 07:30)
-b88b380 wip: autosave (2026-12-15 07:22)
-c66fba0 wip: autosave (2026-12-15 07:21)
+cea1cc5 wip: autosave (2026-12-17 00:38)
+a0f1799 wip: autosave (2026-12-16 12:36)
+f16307d Harness: npm run check
+b0555b5 Harness: coding standards
+9a86efb Harness: reorganize the docs
 ```
 ### Files changed this session (uncommitted at close)
 ```
- M docs/screenshots/contacts-1440.png
- M docs/screenshots/dashboard-1440.png
- M docs/screenshots/deals-1440.png
- M docs/screenshots/organizations-1440.png
- M docs/screenshots/pipeline-1440.png
 
+(clean)
 ```
 <!-- AUTO:END -->
 

@@ -1,0 +1,24 @@
+# Git hooks, installed by `npm install` (lefthook's install step). Docs: https://lefthook.dev
+# Pre-commit stays quick: it formats the staged files, then runs lint, types and gitleaks.
+# The tests are skipped here; `npm run check` and CI run them.
+pre-commit:
+  piped: true # run in order; stop at the first failure
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: '*.{js,mjs,cjs,ts,tsx,json,css,html,yml,yaml,md}'
+            run: npx prettier --write --ignore-unknown --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: '*.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: lint
+      run: npm run lint
+    - name: typecheck
+      run: npm run typecheck
+    - name: gitleaks
+      run: gitleaks git --pre-commit --staged --no-banner --redact
